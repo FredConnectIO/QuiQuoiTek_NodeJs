@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 const fs = require('fs').promises;
 const path = require('path');
+const { writeDirectoryTreeText } = require('../../../zoutils/js/arborescence/treeText');
 
 const args = process.argv.slice(2);
-const [inputDir, outputFile, intermediateLevels] = args;
+const [inputDir, outputFile, ...options] = args;
 const MAX_DEPTH = 3;
 
 function normalizeRel(p) {
@@ -46,16 +47,6 @@ async function collectTree(rootDir, baseDir = '', level = 1) {
   }
 
   return results;
-}
-
-function flattenTree(nodes, omitIntermediateLevels, lines = []) {
-  for (const node of nodes) {
-    if (!omitIntermediateLevels || node.children.length === 0) {
-      lines.push(node.path);
-    }
-    flattenTree(node.children, omitIntermediateLevels, lines);
-  }
-  return lines;
 }
 
 function escapeHtml(text) {
@@ -116,7 +107,7 @@ function buildHtml(tree, title) {
 
 async function main() {
   if (!inputDir || !outputFile) {
-    console.log('Usage: node list-tree-dir.js <repertoire> <fichier-sortie.(txt|html)> [avec-intermediaires|sans-intermediaires]');
+    console.log('Usage: node list-tree-dir.js <repertoire> <fichier-sortie.(txt|html)> [avec-intermediaires|sans-intermediaires] [--details]');
     process.exit(1);
   }
 
@@ -132,9 +123,9 @@ async function main() {
     const html = buildHtml(tree, title);
     await fs.writeFile(targetFile, html, 'utf8');
   } else {
-    const omitIntermediateLevels = ext === '.txt' && intermediateLevels === 'sans-intermediaires';
-    const lines = flattenTree(tree, omitIntermediateLevels);
-    await fs.writeFile(targetFile, `${lines.join('\n')}\n`, 'utf8');
+    const detailed = ext === '.txt' && options.includes('--details');
+    const omitIntermediateLevels = ext === '.txt' && options.includes('sans-intermediaires');
+    await writeDirectoryTreeText(rootDir, targetFile, tree, { detailed, omitIntermediateLevels });
   }
 
   console.log(`Liste écrite dans ${targetFile}`);

@@ -151,6 +151,7 @@
         <label for="arbo-output-format">Format :</label>
         <select id="arbo-output-format">
           <option value="txt">txt</option>
+          <option value="txt-detail">txt d&eacute;tail</option>
           <option value="html" selected>html</option>
         </select>
         <label for="arbo-intermediate-levels">Niveaux interm&eacute;diaires (o/n) :</label>
@@ -173,7 +174,7 @@
           if (dir) params.set('dir', dir);
           if (output) params.set('output', output);
           params.set('format', format);
-          if (format === 'txt' && baseUrl.startsWith('/tools/arborescence/list-tree-dir')) {
+          if ((format === 'txt' || format === 'txt-detail') && baseUrl.startsWith('/tools/arborescence/list-tree-dir')) {
             params.set('niveauxIntermediaires', intermediateLevels);
           }
           const url = `${baseUrl}?${params.toString()}`;

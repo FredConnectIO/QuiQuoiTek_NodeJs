@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 const fs = require('fs').promises;
 const path = require('path');
+const { formatDatedPath } = require('../../../zoutils/js/arborescence/treeText');
 
 const args = process.argv.slice(2);
-const [inputDir, outputFile] = args;
+const [inputDir, outputFile, detailOption] = args;
 
 function normalizeRel(p) {
   return p.split(path.sep).join('/');
@@ -30,7 +31,7 @@ async function collectTree(rootDir, baseDir = '') {
 
 async function main() {
   if (!inputDir || !outputFile) {
-    console.log('Usage: node list-tree.js <repertoire> <fichier-sortie.txt>');
+    console.log('Usage: node list-tree.js <repertoire> <fichier-sortie.txt> [--details]');
     process.exit(1);
   }
 
@@ -39,6 +40,11 @@ async function main() {
   const targetFile = path.resolve(outputFile);
 
   const lines = await collectTree(rootDir);
+  if (detailOption === '--details') {
+    for (const [index, relativePath] of lines.entries()) {
+      lines[index] = await formatDatedPath(rootDir, relativePath);
+    }
+  }
   await fs.writeFile(targetFile, `${lines.join('\n')}\n`, 'utf8');
 
   console.log(`Liste écrite dans ${targetFile}`);

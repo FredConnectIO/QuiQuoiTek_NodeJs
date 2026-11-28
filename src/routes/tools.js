@@ -38,11 +38,12 @@ router.get('/arborescence/:name', async (req, res) => {
   const rawInputDir = typeof req.query.dir === 'string' && req.query.dir.trim() ? req.query.dir.trim() : process.cwd();
   const inputDir = path.normalize(rawInputDir.replace(/\//g, path.sep));
   // choose default extension: html for dir scripts, txt for file list
+  const detailed = req.query.format === 'txt-detail';
   const defaultExt = name === 'list-tree-file' ? '.txt' : '.html';
-  const requestedFormat = req.query.format === 'txt' || req.query.format === 'html'
-    ? req.query.format
-    : defaultExt.slice(1);
-  const outputExt = `.${requestedFormat}`;
+  const requestedFormat = detailed ? 'txt' : req.query.format;
+  const outputExt = requestedFormat === 'txt' || requestedFormat === 'html'
+    ? `.${requestedFormat}`
+    : defaultExt;
 
   const providedOutput = typeof req.query.output === 'string' && req.query.output.trim() ? req.query.output.trim() : null;
   let outPath;
@@ -69,9 +70,12 @@ router.get('/arborescence/:name', async (req, res) => {
   try {
     await new Promise((resolve, reject) => {
       const scriptArgs = [scriptPath, inputDir, outPath];
-      if (requestedFormat === 'txt' && name.startsWith('list-tree-dir')) {
+      if (outputExt === '.txt' && name.startsWith('list-tree-dir')) {
         const withIntermediateLevels = req.query.niveauxIntermediaires !== 'n';
         scriptArgs.push(withIntermediateLevels ? 'avec-intermediaires' : 'sans-intermediaires');
+      }
+      if (detailed) {
+        scriptArgs.push('--details');
       }
       const child = childProcess.spawn(process.execPath, scriptArgs, { windowsHide: true });
       let stderr = '';
