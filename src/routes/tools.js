@@ -62,14 +62,14 @@ router.get('/arborescence/:name', async (req, res) => {
   }
 
   const scriptDirectory = name === 'list-tree-dir-3niv'
-    ? path.resolve(__dirname, '..', '..', 'zoutils', 'arborescence')
+    ? path.resolve(__dirname, '..', '..', 'zoutils', 'js', 'arborescence')
     : path.resolve(__dirname, '..', '..', 'public', 'js', 'arborescence');
   const scriptPath = path.join(scriptDirectory, `${name}.js`);
 
   try {
     await new Promise((resolve, reject) => {
       const scriptArgs = [scriptPath, inputDir, outPath];
-      if (name === 'list-tree-dir-3niv' && requestedFormat === 'txt') {
+      if (requestedFormat === 'txt' && name.startsWith('list-tree-dir')) {
         const withIntermediateLevels = req.query.niveauxIntermediaires !== 'n';
         scriptArgs.push(withIntermediateLevels ? 'avec-intermediaires' : 'sans-intermediaires');
       }

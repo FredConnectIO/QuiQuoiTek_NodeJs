@@ -173,7 +173,7 @@
           if (dir) params.set('dir', dir);
           if (output) params.set('output', output);
           params.set('format', format);
-          if (baseUrl.endsWith('/list-tree-dir-3niv')) {
+          if (format === 'txt' && baseUrl.startsWith('/tools/arborescence/list-tree-dir')) {
             params.set('niveauxIntermediaires', intermediateLevels);
           }
           const url = `${baseUrl}?${params.toString()}`;
