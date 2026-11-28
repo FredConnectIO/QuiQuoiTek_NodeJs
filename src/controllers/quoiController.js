@@ -1,5 +1,5 @@
 const db = require('../db');
-const { createImportError, extractIsoDate, getCurrentTimestamp, insertQuoisCsv, prepareQuoisCsv } = require('../db/tableCsv');
+const { extractIsoDate, getCurrentTimestamp } = require('../db/tableCsv');
 const path = require('path')
 const fs = require('fs')
 var listIdQuoi=";"
@@ -271,35 +271,6 @@ exports.getQuoiRelThemeCount = async (req, res) => {
   } catch (err) {
     console.error('Unable to count relthemes for quoi', err);
     res.status(500).json({ error: err.message });
-  }
-};
-
-exports.importQuoisCsv = async (req, res) => {
-  console.log('importQuoisCsv');
-  try {
-    if (!req.file || !req.file.buffer) {
-      throw createImportError('Aucun fichier CSV fourni.');
-    }
-    if (!/\.csv$/i.test(req.file.originalname || '')) {
-      throw createImportError('Le fichier sélectionné doit avoir l\'extension .csv.');
-    }
-
-    const prepared = prepareQuoisCsv(req.file.buffer);
-    const result = await db.withTransaction(client => insertQuoisCsv(client, prepared));
-
-    if (result.duplicates) {
-      return res.status(409).json({
-        error: 'Certains noms existent déjà dans la table quoi. Aucun ajout effectué.',
-        duplicates: result.duplicates,
-      });
-    }
-    return res.status(201).json({ inserted: result.inserted });
-  } catch (err) {
-    console.error('Unable to import quoi CSV', err);
-    return res.status(err.statusCode || 500).json({
-      error: err.statusCode ? err.message : 'Import CSV impossible.',
-      ...(Array.isArray(err.duplicates) ? { duplicates: err.duplicates } : {}),
-    });
   }
 };
 

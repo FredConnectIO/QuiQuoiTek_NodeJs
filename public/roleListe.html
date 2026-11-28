@@ -18,7 +18,9 @@
     <button type="button" id="btAgePlus" class="buttonSmall" aria-label="Augmenter les filtres &acirc;ge">+</button>
     <label for="age_increment">incr&eacute;ment:</label>
     <input type="number" id="age_increment" min="1" value="1" class="filter-input largeur_etroite" aria-label="Incr&eacute;ment &acirc;ge">
-  <span id="role_count" class="list-count" aria-live="polite"></span>
+   <span id="role_count" class="list-count" aria-live="polite"></span>
+   <button id="btTriId" type="button" class="buttonSmall" title="Trier par ID">id</button>
+   <img id="imgSensTriId" height="25" alt="" />
   </div>
 
   <div id="role_filters" class="filter-group">
@@ -75,8 +77,6 @@
         <th>
           <button id="btTriNom" class="buttonSmall">Nom role</button>
           <img id="imgSensTriNom" height="25" />
-          <button id="btTriId" type="button" class="buttonSmall" title="Trier par ID">id</button>
-          <img id="imgSensTriId" height="25" alt="" />
         </th>
         <th>
           <button id="btTriAnneeQuoi" class="buttonSmall">Ann&eacute;e quoi</button>

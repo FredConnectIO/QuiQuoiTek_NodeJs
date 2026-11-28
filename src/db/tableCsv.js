@@ -296,7 +296,6 @@ const insertCsv = async (schema, client, prepared) => {
 };
 
 module.exports = {
-  createImportError,
   extractIsoDate,
   getCurrentTimestamp,
   insertQuisCsv: (client, prepared) => insertCsv(qui, client, prepared),
