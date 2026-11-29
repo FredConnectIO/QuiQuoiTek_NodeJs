@@ -22,6 +22,32 @@ router.post('/export-all-tables', async (_req, res) => {
   }
 });
 
+let addingRows = false;
+
+router.post('/add-all-tables', (req, res) => {
+  if (!req.is('application/json')) {
+    return res.status(415).json({ error: 'Format de requête invalide.' });
+  }
+  if (addingRows) {
+    return res.status(409).json({ error: 'Un ajout de lignes est déjà en cours.' });
+  }
+
+  addingRows = true;
+  const scriptPath = path.resolve(__dirname, '..', '..', 'db', 'add', 'addAllTables.js');
+  childProcess.execFile(process.execPath, [scriptPath], { windowsHide: true, maxBuffer: 2 * 1024 * 1024 }, (error, stdout, stderr) => {
+    addingRows = false;
+    const output = stdout.trim();
+    if (error) {
+      console.error('Unable to add rows from CSV', error.message);
+      return res.status(500).json({
+        output,
+        error: stderr.trim() || 'Ajout des lignes impossible.',
+      });
+    }
+    return res.json({ output });
+  });
+});
+
 // Run arborescence scripts and return generated file content (HTML or text)
 router.get('/arborescence/:name', async (req, res) => {
   const allowed = new Set([

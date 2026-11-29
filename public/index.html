@@ -16,6 +16,7 @@
     <a href="themeListe.html" class="button" target="themeListe">Theme</a>
     <a href="parametreListe.html" class="button" target="parametreListe">Parametre</a>
     <a href="relThemeListe.html" class="button" target="relThemeListeListe">RelTheme</a>
+    <button type="button" id="btAddAllTables" class="button">Ajouter lignes</button>
     <button type="button" id="btExportAllTables" class="button">Exporter toutes les tables</button>
   </div>
 
@@ -85,6 +86,35 @@
         if (event.key === 'Enter') {
           event.preventDefault();
           persistDuration();
+        }
+      });
+    })();
+
+    (function () {
+      const addButton = document.getElementById('btAddAllTables');
+      addButton.addEventListener('click', async () => {
+        if (addButton.disabled || !window.confirm('Ajouter les lignes des fichiers quoi.csv et qui.csv dans db/add/csv ?')) {
+          return;
+        }
+
+        const label = addButton.textContent;
+        addButton.disabled = true;
+        addButton.textContent = 'Ajout en cours...';
+        try {
+          const response = await fetch('/tools/add-all-tables', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+          });
+          const { output, error } = await response.json();
+          const message = [output, error].filter(Boolean).join('\n');
+          alert(message || (response.ok ? 'Ajout terminé.' : 'Ajout des lignes impossible.'));
+        } catch (error) {
+          console.error('Impossible de lancer addAllTables', error);
+          alert('Ajout des lignes impossible. Vérifier le serveur.');
+        } finally {
+          addButton.disabled = false;
+          addButton.textContent = label;
         }
       });
     })();
