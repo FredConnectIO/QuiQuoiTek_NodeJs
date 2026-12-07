@@ -4,6 +4,7 @@
  * leur extension. Le contenu des fichiers est conservé.
  *
  * Depuis la racine du projet
+ *   cd "C:\PARTAGE\GitHub\QuiQuoiTek_NodeJs"
  *   node zoutils/js/renameExtensions.js <dossier> <ancienne_extension> <nouvelle_extension>
  *
  * Exemple avec un chemin contenant des espaces
