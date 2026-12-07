@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clavier virtuel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      --fond: #edf2f8;
+      --surface: #fff;
+      --texte: #192842;
+      --bordure: #a4b2c5;
+      --survol: #e5edfc;
+      --accent: #244ba7;
+      --sur-accent: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --fond: #141d2e;
+        --surface: #1d2b42;
+        --texte: #edf3fd;
+        --bordure: #647995;
+        --survol: #2b3d5d;
+        --accent: #a9c2ff;
+        --sur-accent: #152341;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: clamp(0.65rem, 3vw, 2rem);
+      background: var(--fond);
+      color: var(--texte);
+    }
+
+    main {
+      max-width: 54rem;
+      margin: 0 auto;
+    }
+
+    h1 { margin: 0 0 1.25rem; }
+
+    label { font-weight: 650; }
+
+    textarea, button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--bordure);
+      border-radius: 0.5rem;
+      background: var(--surface);
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 9rem;
+      margin-top: 0.4rem;
+      padding: 0.8rem;
+      resize: vertical;
+    }
+
+    .clavier, .ligne {
+      display: grid;
+      gap: clamp(0.2rem, 1vw, 0.55rem);
+    }
+
+    .clavier { margin-top: 1rem; }
+
+    .ligne {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .commandes { grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 0.8fr)); }
+
+    button {
+      min-height: 2.75rem;
+      padding: 0.3rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:where(:not(.copier, [aria-pressed="true"])):hover { background: var(--survol); }
+    button:active { transform: translateY(1px); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .copier, button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--sur-accent);
+    }
+
+    .copier:hover, button[aria-pressed="true"]:hover { filter: brightness(1.12); }
+
+    .barre {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+      margin-top: 1rem;
+    }
+
+    .copier { padding-inline: 1rem; }
+    #statut { margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clavier virtuel</h1>
+    <label for="texte">Texte à copier</label>
+    <textarea id="texte" rows="5"></textarea>
+
+    <div id="clavier" class="clavier" role="group" aria-label="Clavier AZERTY">
+      <div class="ligne" data-touches="1234567890"></div>
+      <div class="ligne" data-touches="azertyuiop"></div>
+      <div class="ligne" data-touches="qsdfghjklm"></div>
+      <div class="ligne" data-touches="wxcvbn,;:!"></div>
+      <div class="ligne" data-touches="àçéèêëîïôù"></div>
+      <div class="ligne" data-touches="ûüœæ.?'-@_"></div>
+      <div class="ligne" data-touches="&quot;«»()&amp;+=/€"></div>
+      <div class="ligne commandes">
+        <button type="button" id="majuscules" aria-pressed="false">Majuscules</button>
+        <button type="button" data-insertion=" ">Espace</button>
+        <button type="button" data-insertion="&#10;">Entrée</button>
+        <button type="button" id="effacer" aria-label="Effacer le caractère précédent">⌫</button>
+      </div>
+    </div>
+
+    <div class="barre">
+      <button type="button" id="copier" class="copier">Copier le texte</button>
+      <p id="statut" role="status"></p>
+    </div>
+  </main>
+
+  <script>
+    const texte = document.querySelector('#texte');
+    const clavier = document.querySelector('#clavier');
+    const majuscules = document.querySelector('#majuscules');
+    const effacer = document.querySelector('#effacer');
+    const copier = document.querySelector('#copier');
+    const statut = document.querySelector('#statut');
+    const segmenter = typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter('fr', { granularity: 'grapheme' })
+      : null;
+
+    for (const ligne of clavier.querySelectorAll('[data-touches]')) {
+      for (const caractere of ligne.dataset.touches) {
+        const touche = document.createElement('button');
+        touche.type = 'button';
+        touche.textContent = caractere;
+        touche.dataset.insertion = caractere;
+        if (caractere !== caractere.toUpperCase()) {
+          touche.dataset.minuscule = caractere;
+        }
+        ligne.append(touche);
+      }
+    }
+
+    function modifierTexte(insertion, effacement = false) {
+      let debut = texte.selectionStart;
+      const fin = texte.selectionEnd;
+      if (effacement && debut === fin && debut > 0) {
+        const avant = texte.value.slice(0, debut);
+        const dernier = segmenter
+          ? segmenter.segment(avant).containing(debut - 1).segment
+          : Array.from(avant).pop();
+        debut -= dernier.length;
+      }
+      texte.setRangeText(insertion, debut, fin, 'end');
+      statut.textContent = '';
+    }
+
+    clavier.addEventListener('mousedown', (event) => {
+      if (event.target.closest('button')) {
+        event.preventDefault();
+      }
+    });
+
+    clavier.addEventListener('click', (event) => {
+      const touche = event.target.closest('button');
+      if (!touche) return;
+
+      if (touche === majuscules) {
+        const actives = touche.getAttribute('aria-pressed') === 'false';
+        touche.setAttribute('aria-pressed', String(actives));
+        for (const lettre of clavier.querySelectorAll('[data-minuscule]')) {
+          const minuscule = lettre.dataset.minuscule;
+          const caractere = actives ? minuscule.toUpperCase() : minuscule;
+          lettre.textContent = caractere;
+          lettre.dataset.insertion = caractere;
+        }
+      } else if (touche === effacer) {
+        modifierTexte('', true);
+      } else {
+        modifierTexte(touche.dataset.insertion);
+      }
+    });
+
+    texte.addEventListener('input', () => { statut.textContent = ''; });
+
+    copier.addEventListener('click', async () => {
+      const contenu = texte.value;
+      if (!contenu) {
+        statut.textContent = 'Saisissez du texte à copier.';
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(contenu);
+      } catch {
+        const debut = texte.selectionStart;
+        const fin = texte.selectionEnd;
+        const direction = texte.selectionDirection;
+        texte.focus();
+        texte.select();
+
+        let copie = false;
+        try {
+          copie = document.execCommand('copy');
+        } catch {
+          // La sélection reste disponible pour la copie manuelle.
+        }
+        if (!copie) {
+          statut.textContent = 'Texte sélectionné. Copiez-le avec Ctrl+C ou ⌘+C.';
+          return;
+        }
+        texte.setSelectionRange(debut, fin, direction);
+        copier.focus();
+      }
+
+      statut.textContent = texte.value === contenu ? 'Texte copié.' : '';
+    });
+  </script>
+</body>
+</html>
