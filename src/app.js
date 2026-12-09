@@ -12,7 +12,7 @@ const toolsRouter = require('./routes/tools');
 const path = require('path');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -27,6 +27,6 @@ app.use('/parametres', parametresRouter);
 app.use('/relthemes', relThemesRouter);
 app.use('/tools', toolsRouter);
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

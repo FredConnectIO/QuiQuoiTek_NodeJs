@@ -5,9 +5,9 @@ chcp 65001 >nul
 echo -----
 echo Choix du serveur à démarrer
 echo 1. QQT (3000)
-echo 2. Compotext (3000)
-echo 3. Diaporama (3010)
-echo 4. GeneList (3000)
+echo 2. Compotext (3010)
+echo 3. Diaporama (3020)
+echo 4. GeneList (3030)
 echo ---------
 choice /c 1234 /n /m "Votre choix (1-4) : "
 set "choix=%errorlevel%"
