@@ -42,7 +42,19 @@ async function runSql(sqlInput) {
   try {
     await client.connect();
     console.log('Connected to PostgreSQL');
-    await client.query(sqlQuery);
+    const queryResult = await client.query(sqlQuery);
+    const results = Array.isArray(queryResult) ? queryResult : [queryResult];
+
+    for (const result of results) {
+      if (result.fields.length > 0) {
+        if (result.rows.length > 0) {
+          console.table(result.rows);
+        } else {
+          console.log('No rows returned.');
+        }
+      }
+    }
+
     console.log('Query executed.');
   } catch (error) {
     console.error('Error while executing query:', error);
