@@ -57,7 +57,7 @@
                             </tr>
                             <tr>
                                 <td>
-                                    domaine genre pays style                                    
+                                    domaine/genre/nature/style                                    
                                 </td>
                                 <td>
                                     <select id="quidomaine" name="domaine" class="form-control" placeholder="domaine"></select>
@@ -67,7 +67,9 @@
                                         <option value="M">M</option>
                                         <option value="G">G</option>
                                     </select>
-                                    <input id="quipays" type="text" name="pays" class="form-control" placeholder="pays" size="5">
+                                    <select id="quipays" name="pays" class="form-control" aria-label="Pays">
+                                        <option value=""></option>
+                                    </select>
                                     <input id="quistyle" type="text" name="style" class="form-control" placeholder="style" size="5">
                                 </td>
                             </tr>
@@ -207,9 +209,10 @@
         const LAST_FOCUS_STORAGE_KEY = 'quiDetailLastButtonFocus';
         let selectionModeContext = null;
         let parametresCache = [];
-        const DOMAINE_QUI_PARAM_NAME = 'domainequi';
         const domaineSelect = document.getElementById('quidomaine');
+        const paysSelect = document.getElementById('quipays');
         let domaineQuiOptions = [];
+        let paysQuiOptions = [];
 
         function focusButton(button) {
             if (button && typeof button.focus === 'function') {
@@ -302,61 +305,29 @@
             return parametresCache;
         };
 
-        const applyDomaineOptions = (selectedValue) => {
-            if (!domaineSelect) {
-                return;
+        const applySelectOptions = (select, options, selectedValue = select.value) => {
+            const value = selectedValue ?? '';
+            const values = ['', ...options];
+            if (value && !options.includes(value)) {
+                values.push(value);
             }
-            const targetValue = normalizeOptionValue(
-                selectedValue !== undefined ? selectedValue : domaineSelect.value
-            );
-            domaineSelect.innerHTML = '';
-            const emptyOption = document.createElement('option');
-            emptyOption.value = '';
-            emptyOption.textContent = '';
-            domaineSelect.append(emptyOption);
-            domaineQuiOptions.forEach((value) => {
-                const option = document.createElement('option');
-                option.value = value;
-                option.textContent = value;
-                domaineSelect.append(option);
-            });
-            if (targetValue) {
-                const exists = domaineQuiOptions.includes(targetValue);
-                if (!exists) {
-                    const option = document.createElement('option');
-                    option.value = targetValue;
-                    option.textContent = targetValue;
-                    domaineSelect.append(option);
-                }
-                domaineSelect.value = targetValue;
-            }
+            select.replaceChildren(...values.map((entry) => new Option(entry, entry)));
+            select.value = value;
         };
 
-        const extractDomaineQuiOptions = (parametres) => {
-            if (!Array.isArray(parametres)) {
-                return [];
-            }
-            const domaineParam = parametres.find((param) => {
-                const name = normalizeOptionValue(param && param.nom).toLowerCase();
-                return name === DOMAINE_QUI_PARAM_NAME;
-            });
-            if (!domaineParam || !domaineParam.niv1) {
-                return [];
-            }
-            return String(domaineParam.niv1)
+        const getParametreOptions = (nom) => {
+            return normalizeOptionValue(getParametreByNom(nom)?.niv1)
                 .split(';')
                 .map((entry) => entry.trim())
                 .filter((entry) => entry.length > 0);
         };
 
-        const loadDomaineQuiOptions = async () => {
-            try {
-                const parametres = await loadParametres();
-                domaineQuiOptions = extractDomaineQuiOptions(parametres);
-                applyDomaineOptions();
-            } catch (error) {
-                console.warn('Impossible de charger les domaines de Qui', error);
-            }
+        const loadQuiOptions = async () => {
+            await loadParametres();
+            domaineQuiOptions = getParametreOptions('domaineQui');
+            paysQuiOptions = getParametreOptions('paysQui');
+            applySelectOptions(domaineSelect, domaineQuiOptions);
+            applySelectOptions(paysSelect, paysQuiOptions);
         };
 
         // Alimente l'affichage des roles du qui courant dans la cellule listeRoles.
@@ -974,9 +945,9 @@
             const { id, params } = parseInitialQuery();
             applySelectionModeFromParams(params);
             try {
-                await loadDomaineQuiOptions();
+                await loadQuiOptions();
             } catch (error) {
-                console.warn('Impossible de charger les options de domaine', error);
+                console.warn('Impossible de charger les options de domaine et de pays', error);
             }
             if (id) {
                 try {
@@ -1230,8 +1201,8 @@
             document.getElementById('quiprenom').value=qui.prenom;
             document.getElementById('quifullname').value=qui.fullname;
             document.getElementById('quigenre').value=qui.genre;
-            applyDomaineOptions(qui.domaine);
-            document.getElementById('quipays').value=qui.pays;
+            applySelectOptions(domaineSelect, domaineQuiOptions, normalizeOptionValue(qui.domaine));
+            applySelectOptions(paysSelect, paysQuiOptions, qui.pays ?? '');
             document.getElementById('quistyle').value=qui.style;
             document.getElementById('quiremarque').value=qui.remarque;
             document.getElementById('quilienDisk').value=qui.liendisk ?? qui.lienDisk ?? '';

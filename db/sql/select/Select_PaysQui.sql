@@ -1,7 +1,7 @@
 SELECT DISTINCT
   pays
 FROM 
-  public.quoi
+  public.qui
 WHERE 
  pays  >''
 ORDER BY
