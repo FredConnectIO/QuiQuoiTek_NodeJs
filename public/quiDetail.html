@@ -1082,37 +1082,17 @@
             });
         }
         if (btOpenLienDisk) {
-            btOpenLienDisk.addEventListener('click', async () => {
+            btOpenLienDisk.addEventListener('click', () => {
                 const lienDiskValue = lienDiskInput ? lienDiskInput.value.trim() : '';
                 const domaineValue = document.getElementById('quidomaine')?.value.trim() || '';
                 if (!domaineValue) {
                     alert('Renseigner un domaine.');
                     return;
                 }
-                let targetUrl = '';
-                try {
-                    await loadParametres();
-                    const parametreNom = `lienDiskQui${domaineValue}_prefixe`;
-                    const parametre = getParametreByNom(parametreNom);
-                    const prefix = parametre?.niv1 ? String(parametre.niv1).trim() : '';
-                    if (!prefix) {
-                        alert(`Paramètre ${parametreNom} non trouvé.`);
-                        return;
-                    }
-                    const genreValue = document.getElementById('quigenre')?.value.trim() || '';
-                    targetUrl = `${prefix}/${genreValue}`;
-                    const paysValue = document.getElementById('quipays')?.value.trim() || '';
-                    if (paysValue) {
-                        targetUrl = targetUrl + '/' + paysValue;
-                    }
-                    targetUrl = `${targetUrl}/${lienDiskValue}`;
-                    const redirectUrl = `/tools/open-file-local?target=${encodeURIComponent(targetUrl)}`;
-                    window.open(redirectUrl, '_blank', 'noopener,noreferrer');
-                } catch (error) {
-                    console.warn('Impossible d\'ouvrir le lien disque', error);
-                    const suffix = targetUrl ? ` (${targetUrl})` : '';
-                    alert(`Ouverture du lien disque impossible.${suffix}`);
-                }
+                const genre = document.getElementById('quigenre').value.trim();
+                const targetUrl = [genre, paysSelect.value.trim(), lienDiskValue].filter(Boolean).join('/');
+                const query = new URLSearchParams({ domaine: domaineValue, target: targetUrl });
+                window.open(`/tools/qui-explorer?${query}`, '_blank', 'noopener,noreferrer');
             });
         }
 
