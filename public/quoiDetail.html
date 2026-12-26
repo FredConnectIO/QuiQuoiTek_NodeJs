@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Qui Quoi Theque - Detail Quoi</title>
   <link rel="stylesheet" type="text/css" href="css/style.css" />
 </head>
@@ -16,7 +17,7 @@
         <tr>
           <td>
             <div id="imgDiv" >
-                <img id="image" height="580"/>
+                <img id="image" class="detail-photo"/>
                 <div >Photo <span id="imageVariantNumero">001</span> cliquez sur l'image pour la changer - <span id="imageCount">0 photo</span></div>
             </div>
             <input type="file" id="imgInput" accept="image/*" style="display:none;">
@@ -1398,97 +1399,50 @@
     if (btOpenLienDisk) {
       const lienDiskPathLabel = document.getElementById('quolienDiskPath');
 
-      const computeLienDiskTargetUrl = async ({
-        showErrorMessage = false,
-      } = {}) => {
-        const lienDiskValue = lienDiskInput ? lienDiskInput.value.trim() : '';
-        const domaineValue = document.getElementById('quodomaine')?.value.trim() || '';
-        if (!domaineValue) {
-          if (showErrorMessage) {
-            alert('Renseigner un domaine.');
-          } else if (lienDiskPathLabel) {
-            lienDiskPathLabel.textContent = '';
-          }
-          return '';
-        }
-        try {
-          await loadParametres();
-          const parametreNom = `lienDiskQuoi${domaineValue}_prefixe`;
-          const parametre = getParametreByNom(parametreNom);
-          const prefix = parametre?.niv1 ? String(parametre.niv1).trim() : '';
-          if (!prefix) {
-            if (showErrorMessage) {
-              alert(`Paramètre ${parametreNom} non trouvé.`);
-            } else if (lienDiskPathLabel) {
-              lienDiskPathLabel.textContent = `(paramètre ${parametreNom} non trouvé)`;
-            }
-            return '';
-          }
-          const genreValue = document.getElementById('quogenre')?.value.trim() || '';
-          const paysValue = document.getElementById('quopays')?.value.trim() || '';
-          const nomValue = document.getElementById('quoinom')?.value.trim() || '';
-          let targetUrl = `${prefix}\\${genreValue}`;
-
-          if (domaineValue === 'MUS') {
-            if (paysValue) {
-              targetUrl = `${targetUrl} ${paysValue}`;
-            }
-            if (nomValue) {
-              targetUrl = `${targetUrl}\\${nomValue}`;
-            }
-          }
-
-          if (domaineValue === 'CINE') {
-            if (paysValue) {
-              targetUrl = `${targetUrl}\\${paysValue}`;
-            }
-            if (nomValue) {
-              targetUrl = `${targetUrl}\\${nomValue}`;
-            }
-          }
-
-          const normalizedTargetUrl = `${targetUrl}\\${lienDiskValue}`;
-          if (showErrorMessage) {
-            return normalizedTargetUrl;
-          }
-          if (lienDiskPathLabel) {
-            lienDiskPathLabel.textContent = normalizedTargetUrl;
-          }
-          return normalizedTargetUrl;
-        } catch (error) {
-          if (showErrorMessage) {
-            return '';
-          }
-          if (lienDiskPathLabel) {
-            lienDiskPathLabel.textContent = '(erreur calcul chemin)';
-          }
-          return '';
-        }
+      const getDiskTarget = () => {
+        const domaine = quodomaineSelect.value.trim();
+        const nom = getInputValue('quoinom').trim();
+        const genre = quogenreSelect.value.trim();
+        const pays = quopaysSelect.value.trim();
+        const lien = lienDiskInput.value.trim();
+        let folders = [genre];
+        if (domaine === 'CINE') folders = [genre, pays];
+        if (domaine === 'MUS') folders = [[genre, pays].filter(Boolean).join(' '), nom];
+        const target = [...folders, lien].filter(Boolean).join('/');
+        return { domaine, nom, target };
       };
 
       const updateLienDiskPath = async () => {
-        await computeLienDiskTargetUrl();
+        try {
+          await loadParametres();
+          const { domaine, target } = getDiskTarget();
+          const parametreNom = `lienDiskQuoi${domaine}_prefixe`;
+          const prefix = getParametreByNom(parametreNom)?.niv1?.trim();
+          const folder = domaine === 'CINE' ? 'Films' : '';
+          lienDiskPathLabel.textContent = !domaine ? '' : prefix
+            ? [prefix, folder, target].filter(Boolean).join('\\').replaceAll('/', '\\')
+            : `(paramètre ${parametreNom} non trouvé)`;
+        } catch {
+          lienDiskPathLabel.textContent = '(erreur calcul chemin)';
+        }
       };
 
-      // attach listeners to keep preview updated
-      if (lienDiskInput) lienDiskInput.addEventListener('input', updateLienDiskPath);
-      const domaineElem = document.getElementById('quodomaine');
-      if (domaineElem) domaineElem.addEventListener('change', updateLienDiskPath);
-      const genreElem = document.getElementById('quogenre');
-      if (genreElem) genreElem.addEventListener('change', updateLienDiskPath);
-      const paysElem = document.getElementById('quopays');
-      if (paysElem) paysElem.addEventListener('change', updateLienDiskPath);
-
-      // update once on load
+      lienDiskInput.addEventListener('input', updateLienDiskPath);
+      document.getElementById('quoinom').addEventListener('input', updateLienDiskPath);
+      for (const select of [quodomaineSelect, quogenreSelect, quopaysSelect]) {
+        select.addEventListener('change', updateLienDiskPath);
+      }
       updateLienDiskPath();
 
-      btOpenLienDisk.addEventListener('click', async () => {
-        const targetUrl = await computeLienDiskTargetUrl({ showErrorMessage: true });
-        if (!targetUrl) {
+      btOpenLienDisk.addEventListener('click', () => {
+        const { domaine, nom, target } = getDiskTarget();
+        if (!domaine) {
+          alert('Renseigner un domaine.');
           return;
         }
-        const redirectUrl = `/tools/open-file-local?target=${encodeURIComponent(targetUrl)}`;
-        window.open(redirectUrl, '_blank', 'noopener,noreferrer');
+        const query = new URLSearchParams({ domaine, target });
+        if (nom) query.set('pdf', `${nom}.pdf`);
+        window.open(`/tools/quoi-explorer?${query}`, '_blank', 'noopener,noreferrer');
       });
     }
 

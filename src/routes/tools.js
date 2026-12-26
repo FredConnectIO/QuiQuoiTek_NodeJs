@@ -3,7 +3,9 @@ const fs = require('fs');
 const path = require('path');
 
 const router = express.Router();
-router.get('/qui-explorer', require('../controllers/quiExplorer'));
+const explorer = require('../controllers/quiExplorer');
+router.get('/qui-explorer', (req, res) => explorer(req, res, 'Qui'));
+router.get('/quoi-explorer', (req, res) => explorer(req, res, 'Quoi'));
 const { exportAllTables } = require('../../db/export/exportAllTables');
 const childProcess = require('child_process');
 const os = require('os');

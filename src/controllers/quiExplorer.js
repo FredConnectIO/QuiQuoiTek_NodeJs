@@ -5,7 +5,7 @@ const db = require('../db');
 
 const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-module.exports = async function quiExplorer(req, res) {
+module.exports = async function quiExplorer(req, res, type = 'Qui') {
   res.set('Cache-Control', 'no-store');
   res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
   const { domaine, target = '' } = req.query;
@@ -16,7 +16,7 @@ module.exports = async function quiExplorer(req, res) {
   if (parts.some(part => /^[. ]+$/.test(part))) return res.sendStatus(400);
 
   const { rows } = await db.query('SELECT niv1 FROM parametre WHERE lower(trim(nom)) = lower($1)',
-    ['lienDiskQui' + domaine + '_prefixe']);
+    ['lienDisk' + type + domaine + '_prefixe']);
   const prefix = rows[0]?.niv1?.trim();
   if (!prefix) return res.status(404).send('Aucun répertoire configuré pour ce domaine.');
 
@@ -27,7 +27,8 @@ module.exports = async function quiExplorer(req, res) {
   };
   const parent = parts.length ? link(parts.slice(0, -1), '↑ Dossier parent') : '';
   const domainPath = /^file:/i.test(prefix) ? fileURLToPath(prefix) : prefix;
-  const base = path.join(domainPath, 'Qui');
+  const folder = type === 'Qui' ? 'Qui' : domaine.toUpperCase() === 'CINE' ? 'Films' : '';
+  const base = path.join(domainPath, folder);
   try {
     if (!path.isAbsolute(base)) return res.status(400).send('Répertoire configuré invalide.');
     const root = await fs.realpath(base);
@@ -48,7 +49,18 @@ module.exports = async function quiExplorer(req, res) {
     }
     if (!stat.isDirectory()) return res.sendStatus(404);
 
-    const entries = (await fs.readdir(current, { withFileTypes: true }))
+    const contents = await fs.readdir(current, { withFileTypes: true });
+    const { pdf } = req.query;
+    if (typeof pdf === 'string' && /\.pdf$/i.test(pdf)) {
+      const name = pdf.toLowerCase();
+      const match = contents.find(entry => entry.isFile() && entry.name.toLowerCase() === name);
+      if (match) {
+        const params = new URLSearchParams({ domaine, target: [...parts, match.name].join('/') });
+        return res.redirect('?' + params);
+      }
+    }
+
+    const entries = contents
       .filter(entry => entry.isDirectory() || entry.isFile())
       .sort((a, b) => b.isDirectory() - a.isDirectory() || a.name.localeCompare(b.name, 'fr', { numeric: true }));
     const items = entries.map(entry => '<li>' + (entry.isDirectory() ? '📁 ' : '📄 ') +

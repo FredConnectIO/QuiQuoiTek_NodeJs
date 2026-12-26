@@ -11,15 +11,6 @@
         #imgDiv {
             max-width: 100%;
         }
-
-        #image {
-            display: block;
-            width: auto;
-            height: 580px;
-            max-height: 92vh;
-            max-width: 100%;
-            object-fit: contain;
-        }
     </style>
 </head>
 <body>
@@ -33,7 +24,7 @@
                 <tr>
                     <td>
                         <div id="imgDiv" >
-                            <img id="image"/>
+                            <img id="image" class="detail-photo"/>
                             cliquez sur l'image pour la changer - 
                             (photo: <span id="imageVariantNumero"></span>/<span id="imageCount"></span>)
                             <span id="quiNavigationInfo" class="navigation-info" aria-live="polite"></span>
@@ -1092,6 +1083,9 @@
                 const genre = document.getElementById('quigenre').value.trim();
                 const targetUrl = [genre, paysSelect.value.trim(), lienDiskValue].filter(Boolean).join('/');
                 const query = new URLSearchParams({ domaine: domaineValue, target: targetUrl });
+                const nom = document.getElementById('quinom').value.trim();
+                const prenom = document.getElementById('quiprenom').value.trim();
+                if (nom) query.set('pdf', prenom ? `${prenom} ${nom}.pdf` : `${nom}.pdf`);
                 window.open(`/tools/qui-explorer?${query}`, '_blank', 'noopener,noreferrer');
             });
         }

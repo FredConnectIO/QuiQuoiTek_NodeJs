@@ -89,6 +89,15 @@ table {
   gap: 1rem;
 }
 
+.detail-photo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 50vw);
+    max-height: 580px;
+    object-fit: contain;
+}
+
 .slideshow-image {
   height:  600px;
   object-fit: contain;
