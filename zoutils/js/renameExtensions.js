@@ -5,7 +5,8 @@
  *
  * Depuis la racine du projet
  *   cd "C:\PARTAGE\GitHub\QuiQuoiTek_NodeJs"
- *   node zoutils/js/renameExtensions.js <dossier> <ancienne_extension> <nouvelle_extension>
+ *   node zoutils/js/renameExtensions.js [dossier] [ancienne_extension] [nouvelle_extension]
+ * Les valeurs manquantes sont demandées avant la confirmation du renommage.
  *
  * Exemple avec un chemin contenant des espaces
  *   node zoutils/js/renameExtensions.js "C:\Mes fichiers" txt .md
@@ -18,6 +19,7 @@
  */
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const readline = require('node:readline');
 
 function parseExtension(value) {
   const extension = value.replace(/^\./, '');
@@ -53,20 +55,44 @@ async function destinationExists(source, destination) {
   return true;
 }
 
-async function main(args) {
-  if (args.length !== 3 || !args[0]) {
-    console.error('Usage : node renameExtensions.js <dossier> <ancienne_extension> <nouvelle_extension>');
-    process.exitCode = 1;
-    return;
+async function confirmOptions(args) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const lines = rl[Symbol.asyncIterator]();
+  async function ask(prompt) {
+    process.stdout.write(prompt);
+    const { value } = await lines.next();
+    return value?.trim() ?? '';
   }
 
-  const [directory, oldValue, newValue] = args;
-  const oldExtension = parseExtension(oldValue);
-  const newExtension = parseExtension(newValue);
+  try {
+    const folder = (args[0] || await ask('Dossier : ')).replace(/^"(.*)"$/, '$1');
+    if (!folder.trim()) throw new Error('Dossier obligatoire.');
+    const directory = path.resolve(folder);
+    const oldExtension = parseExtension(args[1] || await ask('Ancienne extension : '));
+    const newExtension = parseExtension(args[2] || await ask('Nouvelle extension : '));
+    if (!(await fs.stat(directory)).isDirectory()) throw new Error('Le chemin ne désigne pas un dossier.');
+
+    console.log(`\nDossier et sous-dossiers : ${directory}`);
+    console.log(`Extensions : ${oldExtension} → ${newExtension}`);
+    const answer = await ask('Confirmer le renommage ? [o/N] ');
+    if (/^(o|oui)$/i.test(answer)) return { directory, oldExtension, newExtension };
+  } finally {
+    rl.close();
+  }
+}
+
+async function main(args) {
+  if (args.length > 3) throw new Error('Usage : node renameExtensions.js [dossier] [ancienne_extension] [nouvelle_extension]');
+  const options = await confirmOptions(args);
+  if (!options) {
+    console.log('Renommage annulé.');
+    return;
+  }
+  const { directory, oldExtension, newExtension } = options;
   let renamed = 0;
   let failed = 0;
 
-  for await (const source of listFiles(path.resolve(directory))) {
+  for await (const source of listFiles(directory)) {
     const name = path.basename(source);
     if (oldExtension === newExtension || name.length <= oldExtension.length || !name.endsWith(oldExtension)) {
       continue;
