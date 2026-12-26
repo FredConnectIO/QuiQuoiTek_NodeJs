@@ -87,6 +87,10 @@
           <img id="imgSensTriGenre" height="25"/>
         </th>
         <th>
+          <button id="btTriStyle" class="buttonSmall">Tri par style</button>
+          <img id="imgSensTriStyle" height="25" alt=""/>
+        </th>
+        <th>
           <button id="btTriDatenaiss" class="buttonSmall">Tri par naissance</button>
             <img id="imgSensTriDatenaiss" height="25"/>
         </th>
@@ -113,6 +117,7 @@
     const imgSensTriId = document.getElementById('imgSensTriId');
     const imgSensTriPrenom = document.getElementById('imgSensTriPrenom');
     const imgSensTriGenre = document.getElementById('imgSensTriGenre');
+    const imgSensTriStyle = document.getElementById('imgSensTriStyle');
     const imgSensTriDatenaiss = document.getElementById('imgSensTriDatenaiss');
     const imgSensTriPays = document.getElementById('imgSensTriPays');
     let selectionContext = null;
@@ -137,6 +142,7 @@
     let datenaissSortState = 'none';
     let domaineSortState = 'none';
     let genreSortState = 'none';
+    let styleSortState = 'none';
     let paysSortState = 'none';
 
     const updateOrderSelectIfNeeded = (state) => {
@@ -188,6 +194,14 @@
       updateOrderSelectIfNeeded(state);
     };
 
+    const updateStyleSortIndicator = (state) => {
+      styleSortState = state;
+      if (imgSensTriStyle) {
+        imgSensTriStyle.src = SORT_ICONS[state] || SORT_ICONS.none;
+      }
+      updateOrderSelectIfNeeded(state);
+    };
+
     const updatePaysSortIndicator = (state) => {
       paysSortState = state;
       if (imgSensTriPays) {
@@ -207,6 +221,7 @@
     const resetDatenaissSortIndicator = () => updateDatenaissSortIndicator('none');
     const resetDomaineSortIndicator = () => updateDomaineSortIndicator('none');
     const resetGenreSortIndicator = () => updateGenreSortIndicator('none');
+    const resetStyleSortIndicator = () => updateStyleSortIndicator('none');
     const resetPaysSortIndicator = () => updatePaysSortIndicator('none');
 
     const applyActiveSort = () => {
@@ -268,6 +283,13 @@
         currentQuis.sort((a, b) => {
           const comp = safeCompare(a.genre, b.genre);
           return genreSortState === 'desc' ? -comp : comp;
+        });
+        return;
+      }
+      if (styleSortState !== 'none') {
+        currentQuis.sort((a, b) => {
+          const comp = safeCompare(a.style, b.style);
+          return styleSortState === 'desc' ? -comp : comp;
         });
         return;
       }
@@ -539,6 +561,9 @@
         tr.append(createTdA(qui.nom, qui.id));
         tr.append(createTd(qui.prenom));
         tr.append(createTd(qui.genre));
+        const styleCell = document.createElement('td');
+        styleCell.textContent = qui.style ?? '';
+        tr.append(styleCell);
         tr.append(createTd(formatBirthDate(qui)));
         tr.append(createTd(qui.pays));
         tbody.append(tr);
@@ -615,6 +640,7 @@
       resetDatenaissSortIndicator();
       resetDomaineSortIndicator();
       resetGenreSortIndicator();
+      resetStyleSortIndicator();
       resetPaysSortIndicator();
       updateIdSortIndicator(idSortState === 'desc' ? 'asc' : 'desc');
       applyActiveSort();
@@ -627,6 +653,7 @@
       resetPrenomSortIndicator();
       resetDatenaissSortIndicator();
       resetGenreSortIndicator();
+      resetStyleSortIndicator();
       resetPaysSortIndicator();
       const nextState = nomSortState === 'asc' ? 'desc' : 'asc';
       currentQuis.sort((a, b) => {
@@ -643,6 +670,7 @@
       resetDomaineSortIndicator();
       resetDatenaissSortIndicator();
       resetGenreSortIndicator();
+      resetStyleSortIndicator();
       resetPaysSortIndicator();
       const nextState = prenomSortState === 'asc' ? 'desc' : 'asc';
       currentQuis.sort((a, b) => {
@@ -660,6 +688,7 @@
       resetPrenomSortIndicator();
       resetDomaineSortIndicator();
       resetGenreSortIndicator();
+      resetStyleSortIndicator();
       resetPaysSortIndicator();
       const nextState = datenaissSortState === 'asc' ? 'desc' : 'asc';
       currentQuis.sort((a, b) => {
@@ -698,6 +727,7 @@
       resetPrenomSortIndicator();
       resetDatenaissSortIndicator();
       resetGenreSortIndicator();
+      resetStyleSortIndicator();
       resetPaysSortIndicator();
       const nextState = domaineSortState === 'asc' ? 'desc' : 'asc';
       currentQuis.sort((a, b) => {
@@ -714,6 +744,7 @@
       resetPrenomSortIndicator();
       resetDatenaissSortIndicator();
       resetDomaineSortIndicator();
+      resetStyleSortIndicator();
       resetPaysSortIndicator();
       const nextState = genreSortState === 'asc' ? 'desc' : 'asc';
       currentQuis.sort((a, b) => {
@@ -728,6 +759,19 @@
       renderQuis(currentQuis);
     }
 
+    function sortByStyle() {
+      updateIdSortIndicator('none');
+      resetNomSortIndicator();
+      resetPrenomSortIndicator();
+      resetDatenaissSortIndicator();
+      resetDomaineSortIndicator();
+      resetGenreSortIndicator();
+      resetPaysSortIndicator();
+      updateStyleSortIndicator(styleSortState === 'asc' ? 'desc' : 'asc');
+      applyActiveSort();
+      renderQuis(currentQuis);
+    }
+
     function sortByPays() {
       updateIdSortIndicator('none');
       resetNomSortIndicator();
@@ -735,6 +779,7 @@
       resetDatenaissSortIndicator();
       resetDomaineSortIndicator();
       resetGenreSortIndicator();
+      resetStyleSortIndicator();
       const nextState = paysSortState === 'asc' ? 'desc' : 'asc';
       currentQuis.sort((a, b) => {
         const comp = safeCompare(a.pays, b.pays);
@@ -777,6 +822,7 @@
     document.getElementById('btTriId').addEventListener('click', sortById);
     document.getElementById('btTriPrenom').addEventListener('click', sortByPrenom);
     document.getElementById('btTriGenre').addEventListener('click', sortByGenre);
+    document.getElementById('btTriStyle').addEventListener('click', sortByStyle);
     document.getElementById('btTriDatenaiss').addEventListener('click', sortByDatenaiss);
     document.getElementById('btTriPays').addEventListener('click', sortByPays);
     document.getElementById('btActualiser').addEventListener('click', refreshquis);
@@ -866,6 +912,7 @@
     resetDatenaissSortIndicator();
     resetDomaineSortIndicator();
     resetGenreSortIndicator();
+    resetStyleSortIndicator();
     resetPaysSortIndicator();
     refreshquis();
   </script>

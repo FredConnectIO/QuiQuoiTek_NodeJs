@@ -1081,7 +1081,9 @@
                     return;
                 }
                 const genre = document.getElementById('quigenre').value.trim();
-                const targetUrl = [genre, paysSelect.value.trim(), lienDiskValue].filter(Boolean).join('/');
+                const style = document.getElementById('quistyle').value.trim();
+                const directory = style ? [style, genre] : [genre, paysSelect.value.trim()];
+                const targetUrl = [...directory, lienDiskValue].filter(Boolean).join('/');
                 const query = new URLSearchParams({ domaine: domaineValue, target: targetUrl });
                 const nom = document.getElementById('quinom').value.trim();
                 const prenom = document.getElementById('quiprenom').value.trim();
