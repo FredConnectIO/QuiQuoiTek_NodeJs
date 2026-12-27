@@ -101,10 +101,10 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td>Lien disque</td>
+                                <td>Lien Doc</td>
                                 <td>
                                     <input id="quilienDisk" type="text" class="form-control form-control-wide" placeholder="lienDisk" />
-                                    <button type="button" id="btOpenLienDisk" class="buttonSmall">Ouvrir sur le serveur</button>
+                                    <button type="button" id="btOuvrirDoc" class="buttonSmall">ouvrir doc</button>
                                 </td>
                             </tr>
                             <tr>
@@ -151,6 +151,7 @@
         <span id="record_meta" class="record-meta"></span>
 
 
+    <script src="js/formAutoSave.js"></script>
     <script>
         const imageElement = document.getElementById('image');
         let previewObjectUrl = null;
@@ -185,7 +186,7 @@
         const themeListElement = document.getElementById('listeThemes');
         const lienDiskInput = document.getElementById('quilienDisk');
         const lienWebInput = document.getElementById('quilienWeb');
-        const btOpenLienDisk = document.getElementById('btOpenLienDisk');
+        const btOuvrirDoc = document.getElementById('btOuvrirDoc');
         const btOpenLienWeb = document.getElementById('btOpenLienWeb');
         let roleListRequestToken = 0;
         let themeListRequestToken = 0;
@@ -949,10 +950,7 @@
             }
         };
 
-        document.getElementById('btSave').addEventListener('click', (event) => {
-            event.preventDefault();
-            saveQui();
-        });
+        registerFormAutoSave('qui-form', saveQui);
         document.getElementById('btDelete').addEventListener('click', (event) => {
             event.preventDefault();
             const confirmed = window.confirm('Confirmer la suppression ?');
@@ -1072,8 +1070,8 @@
                 //}
             });
         }
-        if (btOpenLienDisk) {
-            btOpenLienDisk.addEventListener('click', () => {
+        if (btOuvrirDoc) {
+            btOuvrirDoc.addEventListener('click', () => {
                 const lienDiskValue = lienDiskInput ? lienDiskInput.value.trim() : '';
                 const domaineValue = document.getElementById('quidomaine')?.value.trim() || '';
                 if (!domaineValue) {
@@ -1103,7 +1101,7 @@
                     window.open(lienWebValue, '_blank', 'noopener,noreferrer');
                 } catch (error) {
                     console.warn('Impossible d\'ouvrir le lien web', error);
-                    alert(`Ouverture du lien disque impossible.${lienWebValue}`);
+                    alert(`Ouverture du Lien Doc impossible.${lienWebValue}`);
                 }
             });
         }
@@ -1317,7 +1315,7 @@
             }
         };
 
-        async function saveQui() {
+        async function saveQui({ automatic = false } = {}) {
             try {
                 const qui = {
                     id: document.getElementById('quiid').value,
@@ -1344,6 +1342,7 @@
 
                 const response = await fetch(url, {
                     method: method,
+                    keepalive: true,
                     headers: {
                         'Content-Type': 'application/json'
                     },
@@ -1362,7 +1361,7 @@
                 } catch (err) {
                     // ignore JSON parse errors
                 }
-                if (currentImageFile && savedId) {
+                if (!automatic && currentImageFile && savedId) {
                     try {
                         await uploadQuiImageFile(
                             savedId,
@@ -1375,7 +1374,6 @@
                         return;
                     }
                 }
-                alert('Sauvegarde réussie.');
             } catch (error) {
                 console.error('Unable to save qui or image', error);
                 alert('Une erreur est survenue lors de la sauvegarde.');

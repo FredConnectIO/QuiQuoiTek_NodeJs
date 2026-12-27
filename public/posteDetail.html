@@ -50,6 +50,7 @@
 
     <span id="record_meta" class="record-meta"></span>
 
+  <script src="js/formAutoSave.js"></script>
   <script>
     const getRequestedId = () => {
       const query = window.location.search;
@@ -373,7 +374,7 @@
       }
     }
 
-    async function savePoste() {
+    async function savePoste({ automatic = false } = {}) {
       const id = document.getElementById('posteid').value;
       const payload = {
         descr: document.getElementById('postedesc').value,
@@ -385,6 +386,7 @@
       try {
         const response = await fetch(url, {
           method,
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
@@ -404,10 +406,9 @@
           window.location.replace('posteDetail.html?' + savedId);
           return;
         }
-        if (savedId) {
+        if (!automatic && savedId) {
           await refreshPoste(savedId);
         }
-        alert('Sauvegarde réussie.');
       } catch (error) {
         console.error('Impossible de sauvegarder le poste', error);
         alert('Une erreur est survenue lors de la sauvegarde.');
@@ -445,10 +446,7 @@
     registerButtonFocusTracking();
     restoreLastFocusedButton();
 
-    document.getElementById('btSave').addEventListener('click', (event) => {
-      event.preventDefault();
-      savePoste();
-    });
+    registerFormAutoSave('poste-form', savePoste);
     document.getElementById('btDelete').addEventListener('click', (event) => {
       event.preventDefault();
       if (!window.confirm('Confirmer la suppression ?')) {

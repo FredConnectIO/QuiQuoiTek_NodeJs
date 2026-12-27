@@ -32,6 +32,7 @@
 
   <div id="themeRelThemeContainer" class="container" style="margin-top: 1rem;"></div>
 
+  <script src="js/formAutoSave.js"></script>
   <script>
     const selectThemeForQuiButton = document.getElementById('btSelectThemeForQui');
     const RELTHEME_CONTAINER_ID = 'themeRelThemeContainer';
@@ -514,7 +515,7 @@
       }
     }
 
-    async function saveTheme() {
+    async function saveTheme({ automatic = false } = {}) {
       const id = document.getElementById('themeid').value;
       const theme = {
         nom: document.getElementById('themenom').value
@@ -524,6 +525,7 @@
       try {
         const response = await fetch(url, {
           method,
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(theme)
         });
@@ -540,7 +542,7 @@
         }
         if (savedId && !id) {
           window.location.replace('themeDetail.html?' + savedId);
-        } else if (savedId) {
+        } else if (!automatic && savedId) {
           refreshTheme(savedId);
         }
         if (window.opener && !window.opener.closed) {
@@ -550,7 +552,6 @@
             console.warn('Impossible de notifier la fen&#234;tre parente', notificationError);
           }
         }
-        alert('Sauvegarde réussie.');
       } catch (error) {
         console.error('Impossible de sauvegarder le thème', error);
         alert('Une erreur est survenue lors de la sauvegarde.');
@@ -634,10 +635,7 @@
     registerButtonFocusTracking();
     restoreLastFocusedButton();
 
-    document.getElementById('btSave').addEventListener('click', (event) => {
-      event.preventDefault();
-      saveTheme();
-    });
+    registerFormAutoSave('theme-form', saveTheme);
 
     document.getElementById('btDelete').addEventListener('click', (event) => {
       event.preventDefault();

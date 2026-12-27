@@ -120,6 +120,7 @@
     </div>
   </div>
 
+  <script src="js/formAutoSave.js"></script>
   <script>
     const LAST_FOCUS_STORAGE_KEY = 'relThemeDetail.lastButtonId';
     const recordMetaElement = document.getElementById('record_meta');
@@ -731,7 +732,7 @@
       }
     }
 
-    async function saveRelTheme() {
+    async function saveRelTheme({ automatic = false } = {}) {
       const id = document.getElementById('relthemeid').value;
       if (!id) {
         alert('Identifiant manquant');
@@ -747,6 +748,7 @@
       try {
         const response = await fetch('/relthemes/' + id, {
           method: 'PUT',
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
@@ -761,8 +763,7 @@
             console.warn('Impossible de notifier la fen&#234;tre parente', notificationError);
           }
         }
-        alert('Sauvegarde réussie.');
-        refreshRelTheme(id);
+        if (!automatic) refreshRelTheme(id);
       } catch (error) {
         console.error('Impossible de sauvegarder le reltheme', error);
         alert('Une erreur est survenue lors de la sauvegarde.');
@@ -805,10 +806,7 @@
     registerButtonFocusTracking();
     restoreLastFocusedButton();
 
-    document.getElementById('btSave').addEventListener('click', (event) => {
-      event.preventDefault();
-      saveRelTheme();
-    });
+    registerFormAutoSave('reltheme-form', saveRelTheme);
 
     document.getElementById('btDelete').addEventListener('click', (event) => {
       event.preventDefault();

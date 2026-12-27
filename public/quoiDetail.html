@@ -63,10 +63,10 @@
                 </td>
               </tr>
               <tr>
-                <td>Lien disque</td>
+                <td>Lien Doc</td>
                 <td>
                   <input id="quolienDisk" type="text" class="form-control form-control-wide" placeholder="lienDisk" />
-                    <button type="button" id="btOpenLienDisk" class="buttonSmall">Ouvrir sur le serveur</button>
+                    <button type="button" id="btOuvrirDoc" class="buttonSmall">ouvrir doc</button>
                     <span id="quolienDiskPath" style="margin-left:0.5rem;color:#444;font-size:0.9rem;"> </span>
                 </td>
               </tr>
@@ -116,6 +116,7 @@
 
     <span id="record_meta" class="record-meta"></span>
 
+  <script src="js/formAutoSave.js"></script>
   <script>
     const formatDate = (value) => {
       if (!value) {
@@ -196,7 +197,7 @@
     const quostockSelect = document.getElementById('quostock');
     const lienDiskInput = document.getElementById('quolienDisk');
     const lienWebInput = document.getElementById('quolienWeb');
-    const btOpenLienDisk = document.getElementById('btOpenLienDisk');
+    const btOuvrirDoc = document.getElementById('btOuvrirDoc');
     const btOpenLienWeb = document.getElementById('btOpenLienWeb');
     const LAST_FOCUS_STORAGE_KEY = 'quoiDetail.lastButtonId';
     const navigationLinks = {
@@ -205,23 +206,6 @@
     };
     const QUOI_SELECTION_MODE_QUI = 'select-quoi-for-qui';
     let selectionModeContext = null;
-    const AUTO_SAVE_INPUT_IDS = [
-      'quoinom',
-      'quodomaine',
-      'quogenre',
-      'quopays',
-      'quostock',
-      'quoqualif',
-      'quodatedernierevisu',
-      'quoRemarque',
-      'quolienDisk',
-      'quodateaaaa',
-      'quodatemm',
-      'quodatejj',
-    ];
-    const AUTO_SAVE_DEBOUNCE_MS = 600;
-    let autoSaveTimeoutId = null;
-    let autoSaveInProgress = false;
     let parametresCache = [];
     let domaineQuoiOptions = [];
     let pendingQuodomaineValue = '';
@@ -607,16 +591,16 @@
       updateRecordMeta(payload.id, payload.modifts);
     };
 
-    const saveQuoiDetails = async ({ silent = false } = {}) => {
+    const saveQuoiDetails = async ({ automatic = false } = {}) => {
       const idInput = document.getElementById('quoiid');
       const idValue = idInput ? idInput.value.trim() : '';
       if (!idValue) {
         return false;
       }
-      autoSaveInProgress = true;
       try {
         const response = await fetch(`/quois/${encodeURIComponent(idValue)}`, {
           method: 'PUT',
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(buildQuoiSavePayload()),
         });
@@ -625,7 +609,7 @@
         }
         const data = await response.json();
         applyQuoiUpdateResponse(data);
-        if (!silent && window.opener && !window.opener.closed) {
+        if (!automatic && window.opener && !window.opener.closed) {
           try {
             window.opener.postMessage({ type: 'QUOI_REFRESH' }, window.location.origin || '*');
           } catch (error) {
@@ -635,40 +619,9 @@
         return true;
       } catch (error) {
         console.error('Unable to save quoi details', error);
-        if (!silent) {
-          alert('Sauvegarde des informations du quoi impossible.');
-        }
+        alert('Sauvegarde des informations du quoi impossible.');
         return false;
-      } finally {
-        autoSaveInProgress = false;
       }
-    };
-
-    const scheduleAutoSave = () => {
-      const idInput = document.getElementById('quoiid');
-      const idValue = idInput ? idInput.value.trim() : '';
-      if (!idValue) {
-        return;
-      }
-      if (autoSaveTimeoutId) {
-        clearTimeout(autoSaveTimeoutId);
-      }
-      autoSaveTimeoutId = window.setTimeout(() => {
-        autoSaveTimeoutId = null;
-        saveQuoiDetails({ silent: true });
-      }, AUTO_SAVE_DEBOUNCE_MS);
-    };
-
-    const registerAutoSaveInputs = () => {
-      AUTO_SAVE_INPUT_IDS.forEach((id) => {
-        const element = document.getElementById(id);
-        if (!element) {
-          return;
-        }
-        ['input', 'change', 'blur'].forEach((eventName) => {
-          element.addEventListener(eventName, scheduleAutoSave);
-        });
-      });
     };
 
     const updateRecordMeta = (id, modifts) => {
@@ -1306,7 +1259,6 @@
     }
 
     registerButtonFocusTracking();
-    registerAutoSaveInputs();
 
     const quodateaaaaInput = document.getElementById('quodateaaaa');
     if (quodateaaaaInput) {
@@ -1319,16 +1271,7 @@
     }
     restoreLastFocusedButton();
 
-    if (btSave) {
-      btSave.addEventListener('click', async (event) => {
-        event.preventDefault();
-        const saved = await saveQuoiDetails();
-        if (!saved) {
-          return;
-        }
-        alert('Sauvegarde réussie.');
-      });
-    }
+    registerFormAutoSave('quoi-form', saveQuoiDetails);
     if (btDelete) {
       btDelete.addEventListener('click', async (event) => {
         event.preventDefault();
@@ -1396,7 +1339,7 @@
       });
     }
 
-    if (btOpenLienDisk) {
+    if (btOuvrirDoc) {
       const lienDiskPathLabel = document.getElementById('quolienDiskPath');
 
       const getDiskTarget = () => {
@@ -1434,7 +1377,7 @@
       }
       updateLienDiskPath();
 
-      btOpenLienDisk.addEventListener('click', () => {
+      btOuvrirDoc.addEventListener('click', () => {
         const { domaine, nom, target } = getDiskTarget();
         if (!domaine) {
           alert('Renseigner un domaine.');
@@ -1458,7 +1401,7 @@
           window.open(lienWebValue, '_blank', 'noopener,noreferrer');
         } catch (error) {
           console.warn('Impossible d\'ouvrir le lien web', error);
-          alert(`Ouverture du lien disque impossible.${lienWebValue}`);
+          alert(`Ouverture du Lien Doc impossible.${lienWebValue}`);
         }
       });
     }
@@ -1518,11 +1461,6 @@
         document.getElementById('quodatemm').value = quoi.date_mm ?? '';
         document.getElementById('quodatejj').value = quoi.date_jj ?? '';
         pendingImageFile = null;
-        if (autoSaveTimeoutId) {
-          clearTimeout(autoSaveTimeoutId);
-          autoSaveTimeoutId = null;
-        }
-        autoSaveInProgress = false;
         clearPreviewImage();
         if (fileInput) {
           fileInput.value = '';

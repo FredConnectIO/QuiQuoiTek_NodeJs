@@ -29,6 +29,7 @@
 
     <span id="record_meta" class="record-meta"></span>
 
+  <script src="js/formAutoSave.js"></script>
   <script>
     const getRequestedId = () => {
       const query = window.location.search;
@@ -178,7 +179,7 @@
       }
     }
 
-    async function saveParametre() {
+    async function saveParametre({ automatic = false } = {}) {
       const id = document.getElementById('parametresid').value;
       const payload = {
         nom: document.getElementById('parametrenom').value,
@@ -189,6 +190,7 @@
       try {
         const response = await fetch(url, {
           method,
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
@@ -205,7 +207,7 @@
         }
         if (savedId && !id) {
           window.location.replace('parametreDetail.html?' + savedId);
-        } else if (savedId) {
+        } else if (!automatic && savedId) {
           refreshParametre(savedId);
         }
         if (window.opener && !window.opener.closed) {
@@ -215,7 +217,6 @@
             console.warn('Impossible de notifier la fen&#234;tre parente', notificationError);
           }
         }
-        alert('Sauvegarde réussie.');
       } catch (error) {
         console.error('Impossible de sauvegarder le paramètre', error);
         alert('Une erreur est survenue lors de la sauvegarde.');
@@ -256,10 +257,7 @@
     registerButtonFocusTracking();
     restoreLastFocusedButton();
 
-    document.getElementById('btSave').addEventListener('click', (event) => {
-      event.preventDefault();
-      saveParametre();
-    });
+    registerFormAutoSave('parametre-form', saveParametre);
 
     document.getElementById('btDelete').addEventListener('click', (event) => {
       event.preventDefault();
