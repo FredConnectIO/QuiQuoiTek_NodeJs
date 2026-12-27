@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS public.quoi
     ,date_mm integer
     ,date_jj integer
     ,modifts character varying(20)
-    ,lienDisk character varying(100)
     ,lienWeb character varying(100)
 
 )

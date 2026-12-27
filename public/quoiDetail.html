@@ -65,7 +65,6 @@
               <tr>
                 <td>Lien Doc</td>
                 <td>
-                  <input id="quolienDisk" type="text" class="form-control form-control-wide" placeholder="lienDisk" />
                     <button type="button" id="btOuvrirDoc" class="buttonSmall">ouvrir doc</button>
                     <span id="quolienDiskPath" style="margin-left:0.5rem;color:#444;font-size:0.9rem;"> </span>
                 </td>
@@ -73,8 +72,10 @@
               <tr>
                 <td>Lien Web</td>
                 <td>
-                  <input id="quolienWeb" type="text" class="form-control form-control-wide" placeholder="lienWeb" />
-                  <button type="button" id="btOpenLienWeb" class="buttonSmall">Ouvrir</button>
+                  <div class="web-link-row">
+                    <input id="quolienWeb" type="text" class="form-control form-control-wide" placeholder="lienWeb" />
+                    <button type="button" id="btOpenLienWeb" class="buttonSmall">Ouvrir</button>
+                  </div>
                 </td>
               </tr>
               <tr>
@@ -195,7 +196,6 @@
     const quogenreSelect = document.getElementById('quogenre');
     const quopaysSelect = document.getElementById('quopays');
     const quostockSelect = document.getElementById('quostock');
-    const lienDiskInput = document.getElementById('quolienDisk');
     const lienWebInput = document.getElementById('quolienWeb');
     const btOuvrirDoc = document.getElementById('btOuvrirDoc');
     const btOpenLienWeb = document.getElementById('btOpenLienWeb');
@@ -577,7 +577,6 @@
       qualif: getInputValue('quoqualif'),
       datedernierevisu: getInputValue('quodatedernierevisu'),
       remarque: getInputValue('quoRemarque'),
-      liendisk: getInputValue('quolienDisk'),
       lienweb: getInputValue('quolienWeb'),
       date_aaaa: sanitizeDateAaaaInput(getInputValue('quodateaaaa')),
       date_mm: getInputValue('quodatemm'),
@@ -1347,11 +1346,10 @@
         const nom = getInputValue('quoinom').trim();
         const genre = quogenreSelect.value.trim();
         const pays = quopaysSelect.value.trim();
-        const lien = lienDiskInput.value.trim();
         let folders = [genre];
         if (domaine === 'CINE') folders = [genre, pays];
         if (domaine === 'MUS') folders = [[genre, pays].filter(Boolean).join(' '), nom];
-        const target = [...folders, lien].filter(Boolean).join('/');
+        const target = folders.filter(Boolean).join('/');
         return { domaine, nom, target };
       };
 
@@ -1370,7 +1368,6 @@
         }
       };
 
-      lienDiskInput.addEventListener('input', updateLienDiskPath);
       document.getElementById('quoinom').addEventListener('input', updateLienDiskPath);
       for (const select of [quodomaineSelect, quogenreSelect, quopaysSelect]) {
         select.addEventListener('change', updateLienDiskPath);
@@ -1451,9 +1448,6 @@
         document.getElementById('quoqualif').value = quoi.qualif ?? '';
         document.getElementById('quodatedernierevisu').value = formatDate(quoi.datedernierevisu);
         document.getElementById('quoRemarque').value = quoi.remarque ?? '';
-        if (lienDiskInput) {
-          lienDiskInput.value = quoi.liendisk ?? '';
-        }
         if (lienWebInput) {
           lienWebInput.value = quoi.lienweb ?? '';
         }
@@ -1513,9 +1507,8 @@
           next: normalizeId(quoi.idSuivant),
         };
         updateNavigationLinks();
-        // trigger input/change events so preview (chemin disque) updates
+        // trigger change events so preview (chemin disque) updates
         try {
-          if (lienDiskInput) lienDiskInput.dispatchEvent(new Event('input'));
           const domaineElem = document.getElementById('quodomaine');
           if (domaineElem) domaineElem.dispatchEvent(new Event('change'));
           const genreElem = document.getElementById('quogenre');

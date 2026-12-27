@@ -288,9 +288,7 @@ exports.saveQui = async (req, res) => {
       pays,
       style,
       remarque,
-      lienDisk,
       lienWeb,
-      liendisk,
       lienweb,
       datenaiss_aaaa,
       datenaiss_mm,
@@ -301,10 +299,9 @@ exports.saveQui = async (req, res) => {
     } = req.body;
     const timestamp = getCurrentTimestamp();
 
-    const normalizedLienDisk = lienDisk ?? liendisk;
     const normalizedLienWeb = lienWeb ?? lienweb;
     const { rowCount } = await db.query(
-      `UPDATE qui SET nom=$1, prenom=$2, fullname=$3, genre=$4, domaine=$5, pays=$6, style=$7, remarque=$8, lienDisk=$9, lienWeb=$10, modifts=$11, datenaiss_aaaa=$12, datenaiss_mm=$13, datenaiss_jj=$14, datedeces_aaaa=$15 , datedeces_mm=$16 , datedeces_jj=$17 WHERE id=$18`,
+      `UPDATE qui SET nom=$1, prenom=$2, fullname=$3, genre=$4, domaine=$5, pays=$6, style=$7, remarque=$8, lienWeb=$9, modifts=$10, datenaiss_aaaa=$11, datenaiss_mm=$12, datenaiss_jj=$13, datedeces_aaaa=$14 , datedeces_mm=$15 , datedeces_jj=$16 WHERE id=$17`,
       [
         nom,
         prenom,
@@ -314,7 +311,6 @@ exports.saveQui = async (req, res) => {
         pays,
         style,
         remarque,
-        normalizedLienDisk,
         normalizedLienWeb,
         timestamp,
         Number(datenaiss_aaaa),
@@ -450,7 +446,7 @@ exports.updateQui = async (req, res) => {
     // excluding the primary key "id".
     const allowedFields = [
       'nom','prenom','fullname','genre','domaine','pays','style','remarque',
-      'lienDisk','lienWeb','liendisk','lienweb','modifts',
+      'lienWeb','lienweb','modifts',
       'datenaiss_aaaa','datenaiss_mm','datenaiss_jj',
       'datedeces_aaaa','datedeces_mm','datedeces_jj'
     ];

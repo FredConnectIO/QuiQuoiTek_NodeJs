@@ -13,6 +13,17 @@
   font-size: 18px;
 }
 
+.web-link-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.web-link-row input {
+  flex: 1;
+  min-width: 0;
+}
+
 .form-control-wide {
   width: 100%;
   max-width: none;

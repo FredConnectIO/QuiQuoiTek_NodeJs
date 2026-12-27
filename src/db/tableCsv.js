@@ -15,7 +15,6 @@ const QUOI_IMPORT_COLUMNS = new Set([
   'date_mm',
   'date_jj',
   'modifts',
-  'liendisk',
   'lienweb',
 ]);
 const QUOI_INTEGER_COLUMNS = new Set(['date_aaaa', 'date_mm', 'date_jj']);
@@ -28,7 +27,6 @@ const QUOI_TEXT_LIMITS = {
   qualif: 10,
   remarque: 5000,
   modifts: 20,
-  liendisk: 100,
   lienweb: 100,
 };
 const QUI_INTEGER_COLUMNS = new Set([
@@ -45,7 +43,6 @@ const QUI_TEXT_LIMITS = {
   style: 50,
   remarque: 5000,
   modifts: 20,
-  liendisk: 100,
   lienweb: 100,
 };
 const QUI_IMPORT_COLUMNS = new Set(['id', ...Object.keys(QUI_TEXT_LIMITS), ...QUI_INTEGER_COLUMNS]);

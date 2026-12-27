@@ -103,15 +103,16 @@
                             <tr>
                                 <td>Lien Doc</td>
                                 <td>
-                                    <input id="quilienDisk" type="text" class="form-control form-control-wide" placeholder="lienDisk" />
                                     <button type="button" id="btOuvrirDoc" class="buttonSmall">ouvrir doc</button>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Lien Web</td>
                                 <td>
-                                    <input id="quilienWeb" type="text" class="form-control form-control-wide" placeholder="lienWeb" />
-                                    <button type="button" id="btOpenLienWeb" class="buttonSmall">Ouvrir</button>
+                                    <div class="web-link-row">
+                                      <input id="quilienWeb" type="text" class="form-control form-control-wide" placeholder="lienWeb" />
+                                      <button type="button" id="btOpenLienWeb" class="buttonSmall">Ouvrir</button>
+                                    </div>
                                 </td>
                             </tr>
 
@@ -184,7 +185,6 @@
         const recordMetaElement = document.getElementById('record_meta');
         const roleListElement = document.getElementById('listeRoles');
         const themeListElement = document.getElementById('listeThemes');
-        const lienDiskInput = document.getElementById('quilienDisk');
         const lienWebInput = document.getElementById('quilienWeb');
         const btOuvrirDoc = document.getElementById('btOuvrirDoc');
         const btOpenLienWeb = document.getElementById('btOpenLienWeb');
@@ -1072,7 +1072,6 @@
         }
         if (btOuvrirDoc) {
             btOuvrirDoc.addEventListener('click', () => {
-                const lienDiskValue = lienDiskInput ? lienDiskInput.value.trim() : '';
                 const domaineValue = document.getElementById('quidomaine')?.value.trim() || '';
                 if (!domaineValue) {
                     alert('Renseigner un domaine.');
@@ -1081,7 +1080,7 @@
                 const genre = document.getElementById('quigenre').value.trim();
                 const style = document.getElementById('quistyle').value.trim();
                 const directory = style ? [style, genre] : [genre, paysSelect.value.trim()];
-                const targetUrl = [...directory, lienDiskValue].filter(Boolean).join('/');
+                const targetUrl = directory.filter(Boolean).join('/');
                 const query = new URLSearchParams({ domaine: domaineValue, target: targetUrl });
                 const nom = document.getElementById('quinom').value.trim();
                 const prenom = document.getElementById('quiprenom').value.trim();
@@ -1179,7 +1178,6 @@
             applySelectOptions(paysSelect, paysQuiOptions, qui.pays ?? '');
             document.getElementById('quistyle').value=qui.style;
             document.getElementById('quiremarque').value=qui.remarque;
-            document.getElementById('quilienDisk').value=qui.liendisk ?? qui.lienDisk ?? '';
             document.getElementById('quilienWeb').value=qui.lienweb ?? qui.lienWeb ?? '';
             document.getElementById('quidatenaiss_aaaa').value=qui.datenaiss_aaaa;
             document.getElementById('quidatenaiss_mm').value=qui.datenaiss_mm;
@@ -1327,7 +1325,6 @@
                     pays: document.getElementById('quipays').value,
                     style: document.getElementById('quistyle').value,
                     remarque: document.getElementById('quiremarque').value,
-                    liendisk: document.getElementById('quilienDisk').value,
                     lienweb: document.getElementById('quilienWeb').value,
                     datenaiss_aaaa: document.getElementById('quidatenaiss_aaaa').value,
                     datenaiss_mm: document.getElementById('quidatenaiss_mm').value,

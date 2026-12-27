@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS public.qui
     ,datedeces_aaaa integer
     ,datedeces_mm integer
     ,datedeces_jj integer
-    ,lienDisk character varying(100)
     ,lienWeb character varying(100)
 )
 

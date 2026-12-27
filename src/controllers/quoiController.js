@@ -55,7 +55,6 @@ exports.getQuoiById = async (req, res) => {
     const { id } = req.params;
     const { rows } = await db.query(
       `SELECT id, nom, domaine, genre, pays, stock, qualif, remarque,
-              liendisk,
               lienweb,
               ${lastViewingDateColumn},
               date_aaaa, date_mm, date_jj, modifts
@@ -286,7 +285,6 @@ exports.createQuoi = async (req, res) => {
       `INSERT INTO quoi (id, nom, modifts)
        VALUES ($1, $2, $3)
        RETURNING id, nom, domaine, genre, pays, stock, qualif, remarque,
-                 liendisk,
                  lienweb,
                  ${lastViewingDateColumn},
                  date_aaaa, date_mm, date_jj, modifts`,
@@ -314,7 +312,6 @@ exports.updateQuoi = async (req, res) => {
       stock,
       qualif,
       remarque,
-      liendisk,
       lienweb,
       datedernierevisu,
       date_aaaa,
@@ -336,14 +333,13 @@ exports.updateQuoi = async (req, res) => {
       normalizeNullableText(stock),
       normalizeNullableText(qualif),
       normalizeNullableText(remarque),
-      normalizeNullableText(liendisk),
+      normalizeNullableText(lienweb),
       lastViewingDate,
       toNullableInteger(date_aaaa),
       toNullableInteger(date_mm),
       toNullableInteger(date_jj),
       timestamp,
       id,
-      normalizeNullableText(lienweb),
     ];
     const { rows } = await db.query(
       `UPDATE quoi
@@ -354,8 +350,7 @@ exports.updateQuoi = async (req, res) => {
              stock=$5,
              qualif=$6,
              remarque=$7,
-             liendisk=$8,
-             lienweb=$15,
+             lienweb=$8,
              datedernierevisu=$9,
              date_aaaa=$10,
              date_mm=$11,
@@ -363,7 +358,6 @@ exports.updateQuoi = async (req, res) => {
              modifts=$13
        WHERE id=$14
        RETURNING id, nom, domaine, genre, pays, stock, qualif, remarque,
-                 liendisk,
                  lienweb,
                  ${lastViewingDateColumn},
                  date_aaaa, date_mm, date_jj, modifts`,
