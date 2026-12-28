@@ -93,7 +93,7 @@
     (function () {
       const addButton = document.getElementById('btAddAllTables');
       addButton.addEventListener('click', async () => {
-        if (addButton.disabled || !window.confirm('Ajouter les lignes des fichiers quoi.csv et qui.csv dans db/add/csv ?')) {
+        if (addButton.disabled || !window.confirm('Ajouter les lignes des fichiers quoi.csv, qui.csv et parametre.csv présents dans db/add/csv ?')) {
           return;
         }
 

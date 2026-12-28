@@ -1,12 +1,16 @@
 // Depuis la racine du projet : node db/add/addAllTables.js
-// Ajoute les lignes de db/add/csv/quoi.csv et de db/add/csv/qui.csv si ces fichiers sont présents.
+// Traite les fichiers quoi.csv, qui.csv et parametre.csv présents dans db/add/csv.
+// Pour parametre.csv, utiliser les colonnes nom et niv1 séparées par une tabulation.
 // Déplace les fichiers importés dans db/add/csv(trt).
-// format du csv: nom|genre|pays|domaine|stock|qualif|remarque|datedernierevisu|date_aaaa|date_mm|date_jj|lienweb
+// format de quoi.csv: nom|genre|pays|domaine|stock|qualif|remarque|datedernierevisu|date_aaaa|date_mm|date_jj|lienweb
 //                (remplacer | par tab)
 const fs = require('node:fs/promises');
 const path = require('path');
 const { Client } = require('pg');
-const { insertQuisCsv, insertQuoisCsv, prepareQuisCsv, prepareQuoisCsv } = require('../../src/db/tableCsv');
+const {
+    insertQuisCsv, insertQuoisCsv, insertParametresCsv,
+    prepareQuisCsv, prepareQuoisCsv, prepareParametresCsv,
+} = require('../../src/db/tableCsv');
 
 const DB_CONFIG = {
     host: process.env.DB_HOST || 'localhost',
@@ -19,6 +23,7 @@ const DB_CONFIG = {
 const imports = [
     { table: 'quoi', prepare: prepareQuoisCsv, insert: insertQuoisCsv },
     { table: 'qui', prepare: prepareQuisCsv, insert: insertQuisCsv },
+    { table: 'parametre', prepare: prepareParametresCsv, insert: insertParametresCsv },
 ];
 
 const archiveDir = path.join(__dirname, 'csv(trt)');

@@ -1,4 +1,0 @@
-BEGIN;
-ALTER TABLE public.qui DROP COLUMN IF EXISTS liendisk;
-ALTER TABLE public.quoi DROP COLUMN IF EXISTS liendisk;
-COMMIT;

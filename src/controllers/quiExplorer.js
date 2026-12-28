@@ -16,7 +16,7 @@ module.exports = async function quiExplorer(req, res, type = 'Qui') {
   if (parts.some(part => /^[. ]+$/.test(part))) return res.sendStatus(400);
 
   const { rows } = await db.query('SELECT niv1 FROM parametre WHERE lower(trim(nom)) = lower($1)',
-    ['lienDisk' + type + domaine + '_prefixe']);
+    ['lienDoc' + type + domaine + '_prefixe']);
   const prefix = rows[0]?.niv1?.trim();
   if (!prefix) return res.status(404).send('Aucun répertoire configuré pour ce domaine.');
 

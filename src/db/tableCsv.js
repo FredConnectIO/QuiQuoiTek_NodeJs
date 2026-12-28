@@ -63,6 +63,14 @@ const qui = {
   identityColumns: ['nom', 'prenom'],
   describe: row => [row.prenom, row.nom].filter(Boolean).join(' '),
 };
+const parametre = {
+  table: 'parametre',
+  columns: new Set(['id', 'nom', 'niv1', 'modifts']),
+  integers: new Set(),
+  textLimits: { nom: 50, niv1: 1000, modifts: 20 },
+  identityColumns: ['nom'],
+  describe: row => row.nom,
+};
 const MAX_CSV_IMPORT_ROWS = 3000;
 
 const createImportError = (message, statusCode = 400, details = {}) => {
@@ -295,6 +303,8 @@ const insertCsv = async (schema, client, prepared) => {
 module.exports = {
   extractIsoDate,
   getCurrentTimestamp,
+  insertParametresCsv: (client, prepared) => insertCsv(parametre, client, prepared),
+  prepareParametresCsv: csvBuffer => prepareCsv(parametre, csvBuffer),
   insertQuisCsv: (client, prepared) => insertCsv(qui, client, prepared),
   insertQuoisCsv: (client, prepared) => insertCsv(quoi, client, prepared),
   prepareQuisCsv: csvBuffer => prepareCsv(qui, csvBuffer),

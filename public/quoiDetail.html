@@ -66,7 +66,7 @@
                 <td>Lien Doc</td>
                 <td>
                     <button type="button" id="btOuvrirDoc" class="buttonSmall">ouvrir doc</button>
-                    <span id="quolienDiskPath" style="margin-left:0.5rem;color:#444;font-size:0.9rem;"> </span>
+                    <span id="quolienDocPath" style="margin-left:0.5rem;color:#444;font-size:0.9rem;"> </span>
                 </td>
               </tr>
               <tr>
@@ -1339,7 +1339,7 @@
     }
 
     if (btOuvrirDoc) {
-      const lienDiskPathLabel = document.getElementById('quolienDiskPath');
+      const lienDocPathLabel = document.getElementById('quolienDocPath');
 
       const getDiskTarget = () => {
         const domaine = quodomaineSelect.value.trim();
@@ -1353,26 +1353,26 @@
         return { domaine, nom, target };
       };
 
-      const updateLienDiskPath = async () => {
+      const updatelienDocPath = async () => {
         try {
           await loadParametres();
           const { domaine, target } = getDiskTarget();
-          const parametreNom = `lienDiskQuoi${domaine}_prefixe`;
+          const parametreNom = `lienDocQuoi${domaine}_prefixe`;
           const prefix = getParametreByNom(parametreNom)?.niv1?.trim();
           const folder = domaine === 'CINE' ? 'Films' : '';
-          lienDiskPathLabel.textContent = !domaine ? '' : prefix
+          lienDocPathLabel.textContent = !domaine ? '' : prefix
             ? [prefix, folder, target].filter(Boolean).join('\\').replaceAll('/', '\\')
             : `(paramètre ${parametreNom} non trouvé)`;
         } catch {
-          lienDiskPathLabel.textContent = '(erreur calcul chemin)';
+          lienDocPathLabel.textContent = '(erreur calcul chemin)';
         }
       };
 
-      document.getElementById('quoinom').addEventListener('input', updateLienDiskPath);
+      document.getElementById('quoinom').addEventListener('input', updatelienDocPath);
       for (const select of [quodomaineSelect, quogenreSelect, quopaysSelect]) {
-        select.addEventListener('change', updateLienDiskPath);
+        select.addEventListener('change', updatelienDocPath);
       }
-      updateLienDiskPath();
+      updatelienDocPath();
 
       btOuvrirDoc.addEventListener('click', () => {
         const { domaine, nom, target } = getDiskTarget();
