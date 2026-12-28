@@ -5,7 +5,7 @@ const db = require('../db');
 
 const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-module.exports = async function quiExplorer(req, res, type = 'Qui') {
+module.exports = async function quiExplorer(req, res, type = 'Qui', lien = 'Doc') {
   res.set('Cache-Control', 'no-store');
   res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
   const { domaine, target = '' } = req.query;
@@ -16,7 +16,7 @@ module.exports = async function quiExplorer(req, res, type = 'Qui') {
   if (parts.some(part => /^[. ]+$/.test(part))) return res.sendStatus(400);
 
   const { rows } = await db.query('SELECT niv1 FROM parametre WHERE lower(trim(nom)) = lower($1)',
-    ['lienDoc' + type + domaine + '_prefixe']);
+    [`lien${lien}${type}${domaine}_prefixe`]);
   const prefix = rows[0]?.niv1?.trim();
   if (!prefix) return res.status(404).send('Aucun répertoire configuré pour ce domaine.');
 

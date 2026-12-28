@@ -70,6 +70,13 @@
                 </td>
               </tr>
               <tr>
+                <td>Lien Support</td>
+                <td>
+                    <button type="button" id="btOuvrirSupport" class="buttonSmall">ouvrir support</button>
+                    <span id="quolienSupportPath" style="margin-left:0.5rem;color:#444;font-size:0.9rem;"> </span>
+                </td>
+              </tr>
+              <tr>
                 <td>Lien Web</td>
                 <td>
                   <div class="web-link-row">
@@ -198,6 +205,7 @@
     const quostockSelect = document.getElementById('quostock');
     const lienWebInput = document.getElementById('quolienWeb');
     const btOuvrirDoc = document.getElementById('btOuvrirDoc');
+    const btOuvrirSupport = document.getElementById('btOuvrirSupport');
     const btOpenLienWeb = document.getElementById('btOpenLienWeb');
     const LAST_FOCUS_STORAGE_KEY = 'quoiDetail.lastButtonId';
     const navigationLinks = {
@@ -1338,8 +1346,9 @@
       });
     }
 
-    if (btOuvrirDoc) {
+    if (btOuvrirDoc && btOuvrirSupport) {
       const lienDocPathLabel = document.getElementById('quolienDocPath');
+      const lienSupportPathLabel = document.getElementById('quolienSupportPath');
 
       const getDiskTarget = () => {
         const domaine = quodomaineSelect.value.trim();
@@ -1353,37 +1362,46 @@
         return { domaine, nom, target };
       };
 
-      const updatelienDocPath = async () => {
+      const updateDiskPaths = async () => {
         try {
           await loadParametres();
           const { domaine, target } = getDiskTarget();
-          const parametreNom = `lienDocQuoi${domaine}_prefixe`;
-          const prefix = getParametreByNom(parametreNom)?.niv1?.trim();
           const folder = domaine === 'CINE' ? 'Films' : '';
-          lienDocPathLabel.textContent = !domaine ? '' : prefix
-            ? [prefix, folder, target].filter(Boolean).join('\\').replaceAll('/', '\\')
-            : `(paramètre ${parametreNom} non trouvé)`;
+          const getPath = (lien) => {
+            if (!domaine) return '';
+            const parametreNom = `lien${lien}Quoi${domaine}_prefixe`;
+            const prefix = getParametreByNom(parametreNom)?.niv1?.trim();
+            return prefix
+              ? [prefix, folder, target].filter(Boolean).join('\\').replaceAll('/', '\\')
+              : `(paramètre ${parametreNom} non trouvé)`;
+          };
+          lienDocPathLabel.textContent = getPath('Doc');
+          lienSupportPathLabel.textContent = getPath('Support');
         } catch {
           lienDocPathLabel.textContent = '(erreur calcul chemin)';
+          lienSupportPathLabel.textContent = '(erreur calcul chemin)';
         }
       };
 
-      document.getElementById('quoinom').addEventListener('input', updatelienDocPath);
+      document.getElementById('quoinom').addEventListener('input', updateDiskPaths);
       for (const select of [quodomaineSelect, quogenreSelect, quopaysSelect]) {
-        select.addEventListener('change', updatelienDocPath);
+        select.addEventListener('change', updateDiskPaths);
       }
-      updatelienDocPath();
+      updateDiskPaths();
 
-      btOuvrirDoc.addEventListener('click', () => {
+      const openDiskLink = (support) => {
         const { domaine, nom, target } = getDiskTarget();
         if (!domaine) {
           alert('Renseigner un domaine.');
           return;
         }
         const query = new URLSearchParams({ domaine, target });
-        if (nom) query.set('pdf', `${nom}.pdf`);
-        window.open(`/tools/quoi-explorer?${query}`, '_blank', 'noopener,noreferrer');
-      });
+        if (!support && nom) query.set('pdf', `${nom}.pdf`);
+        const route = support ? 'quoi-support-explorer' : 'quoi-explorer';
+        window.open(`/tools/${route}?${query}`, '_blank', 'noopener,noreferrer');
+      };
+      btOuvrirDoc.addEventListener('click', () => openDiskLink(false));
+      btOuvrirSupport.addEventListener('click', () => openDiskLink(true));
     }
 
     if (btOpenLienWeb) {

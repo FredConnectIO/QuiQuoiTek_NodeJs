@@ -1,10 +1,10 @@
 UPDATE public.quoi
 SET 
-  genre   = 'Rockeuses'
-  ,pays   = 'Europe'
+  genre   = 'Techno'
+  ,pays   = 'Electro'
 WHERE 
   domaine  ='MUS'
-  and genre  ='Rock'
-  and pays  ='Filles'
+  and genre  ='Electro'
+  and pays  ='1'
   ;
 
